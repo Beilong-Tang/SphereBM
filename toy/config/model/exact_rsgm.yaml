@@ -1,0 +1,12 @@
+# @package _global_
+# RSGM with exact spherical Brownian motion: exact one-step forward sampler and exact
+# conditional score as DSM target (polar_diffusion sphere_diffusion.tex). Same network,
+# weighting, reverse sampler and likelihood ODE as model=rsgm.
+
+defaults:
+  - /transform: id
+  - /flow: exact_brownian
+  - /base: default
+  - /pushf: sde
+  - /loss: exact_dsm
+  - /generator: div_free

@@ -1,0 +1,25 @@
+# Python 3.9; the exact versions behind Table 1. geomstats (oxcsml fork with JAX support) is vendored in ./geomstats.
+--find-links https://storage.googleapis.com/jax-releases/jax_cuda_releases.html
+jax[cuda11_cudnn805]==0.3.15
+dm-haiku==0.0.7
+optax==0.1.3
+distrax==0.1.2
+tensorflow-probability==0.25.0
+diffrax==0.2.0
+equinox==0.5.6
+jaxtyping==0.2.36
+chex==0.1.4
+numpy==1.23.5
+scipy==1.9.3
+mpmath==1.4.1
+autograd==1.5
+scikit-learn==1.6.1
+joblib==1.5.3
+pandas==2.3.3
+matplotlib==3.9.4
+seaborn==0.13.2
+hydra-core==1.1.1
+hydra-colorlog==1.1.0
+omegaconf==2.1.2
+tqdm==4.70.0
+wandb==0.26.1

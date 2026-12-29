@@ -1,0 +1,4 @@
+_target_: riemannian_score_sde.losses.get_exact_dsm_loss_fn
+like_w: false
+eps: ${eps}
+weighting: sigma2  # or normalised: lambda_t = min(n / E|grad log p_{t|0}|^2, sigma_T^2)

@@ -1,0 +1,33 @@
+# Decoder fine-tuning of VA-VAE (f16, d = 32) on sphere-projected latents (Meral et al. 2026, Sec. 3.3):
+# encoder frozen, tokens projected to S^31(sqrt 32), decoder + post_quant_conv + PatchGAN trained with
+# L1 + LPIPS + adaptive-weight GAN (VA-VAE's losses minus KL and DINOv2 alignment), 5 ImageNet epochs.
+# src/train_stage1_vae.py; set stage_1.params.project: false for the FT-vanilla control.
+stage_1:
+  target: stage1.vavae.SphericalVAE
+  params:
+    ckpt_path: 'models/vavae/vavae-imagenet256-f16d32-dinov2.pt'
+    stats_path: 'models/vavae/latents_stats.pt'
+    embed_dim: 32
+    downsample: 16
+    project: true
+    pretrained_decoder_path: null   # start from the original VA-VAE decoder
+
+training:
+  epochs: 5                 # paper: "five epochs on ImageNet"
+  global_batch_size: 128    # not in the paper; raise it if gpumon shows < 50% GPU memory
+  lr: 1.0e-4                # not in the paper (VA-VAE base_learning_rate)
+  disc_lr: 1.0e-4
+  betas: [0.5, 0.9]         # taming / LDM autoencoder default
+  clip_grad: 1.0e9          # i.e. no clipping (LDM)
+  num_workers: 16
+  log_interval: 100
+  checkpoint_steps: 5000
+  preview_steps: 2500
+  global_seed: 0
+
+loss:
+  l1_weight: 1.0
+  perceptual_weight: 1.0
+  disc_weight: 0.5          # VA-VAE lossconfig
+  disc_start: 0             # the discriminator starts from VA-VAE's trained one
+  init_disc_from_ckpt: true

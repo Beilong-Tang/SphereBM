@@ -1,0 +1,30 @@
+# @package _global_
+
+# Mixture of 8 vMF on S^n (true density known), for comparing exact vs approximate
+# spherical BM in higher dimension:  python main.py experiment=sn_vmf manifold.dim=10
+
+name: sn_vmf
+
+defaults:
+  - /manifold: nsphere
+  - /model: rsgm
+  - /dataset: vmf_nd
+  - /architecture: concat
+  - /embedding: none
+
+manifold:
+  dim: 2
+
+flow:
+  beta_schedule:
+    beta_0: 0.001
+    beta_f: 5
+
+batch_size: 512
+warmup_steps: 1000
+steps: 100000
+val_freq: 20000
+ema_rate: 0.999
+eps: 1e-3
+train_plot: false
+test_plot: false

@@ -1,0 +1,4 @@
+_target_: riemannian_score_sde.exact_sphere.ExactSphereBrownian
+N: 100
+eps: ${eps}
+cache_dir: ${work_dir}/cache

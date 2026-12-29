@@ -1,0 +1,82 @@
+# Spherical (slerp) flow matching, the method of Meral et al. 2026, on VA-VAE f16d32 latents projected to
+# S^31(sqrt 32), DiT-B/1, 16 x 16 = 256 tokens. Recipe of Meral et al. 2026 (Table 6) so the slerp baseline
+# (this file) and its paper numbers (VA-VAE B/1: FID 21.96 at CFG 1.0, 7.81 at CFG 1.5) are comparable.
+# Train on the latent cache: src/train.py --latent-path <cache> (src/cache_latents.py).
+stage_1:
+  target: stage1.vavae.SphericalVAE
+  params:
+    ckpt_path: 'models/vavae/vavae-imagenet256-f16d32-dinov2.pt'
+    stats_path: 'models/vavae/latents_stats.pt'
+    embed_dim: 32
+    downsample: 16
+    project: true
+    pretrained_decoder_path: 'models/vavae_sphere/decoder.pt'   # src/train_stage1_vae.py
+
+stage_2:
+  target: stage2.models.lightningDiT.LightningDiT
+  params:
+    input_size: 16
+    patch_size: 1
+    in_channels: 32
+    hidden_size: 768
+    depth: 12
+    num_heads: 12
+    mlp_ratio: 4.0
+    class_dropout_prob: 0.1
+    num_classes: 1000
+    use_qknorm: false
+    use_swiglu: true
+    use_rope: true
+    use_rmsnorm: true
+    wo_shift: false
+
+transport:
+  params:
+    path_type: 'Spherical'        # slerp geodesic per token, tangent-projected velocity
+    prediction: velocity
+    jacobi_weight: false          # plain spherical FM as in the paper (true = RJF's Jacobi weighting)
+    time_dist_type: 'logit-normal_0_1'
+
+sampler:
+  mode: ODE
+  params:
+    sampling_method: 'euler'
+    num_steps: 50
+    atol: 1.0e-6
+    rtol: 1.0e-3
+    reverse: false
+
+guidance:
+  method: 'cfg'
+  scale: 1.0
+  t_min: 0.0
+  t_max: 1.0
+
+misc:
+  latent_size: [32, 16, 16] # [C, H, W]
+  num_classes: 1000
+  time_dist_shift_dim: 4096   # shift sqrt(4096 / 4096) = 1.0, the paper's VA-VAE timestep shift
+  time_dist_shift_base: 4096
+
+training:
+  epochs: 80                  # paper: 80 epochs (Table 5)
+  global_batch_size: 256      # paper
+  grad_accum_steps: 1
+  ema_decay: 0.9999           # paper
+  num_workers: 8
+  log_interval: 100
+  checkpoint_interval: 10
+  sample_every: 5000
+  clip_grad: 1.0
+  global_seed: 0
+  optimizer:
+    lr: 4.0e-4                # paper: constant 4e-4, AdamW (0.9, 0.999), no weight decay
+    betas: [0.9, 0.999]
+    weight_decay: 0.0
+  scheduler:                  # constant: no warmup, no decay
+    type: linear
+    warmup_epochs: 0
+    decay_end_epoch: 0
+    base_lr: 4.0e-4
+    final_lr: 4.0e-4
+    warmup_from_zero: false
